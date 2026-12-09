@@ -1,0 +1,47 @@
+managed implementation in class zbp_i_prj_enroll unique;
+strict ( 2 );
+
+define behavior for Z_I_PRJ_ENROLL
+persistent table zprj_enroll
+lock master
+authorization master ( global )
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly : update ) EnrollmentId;
+
+  determination setInitialStatus on modify
+  { create; }
+
+  determination setEnrollmentDate on modify
+  { create; }
+
+validation validateStudent on save
+    { create; field StudentId; }
+
+validation validateCourse on save
+    { create; field CourseId; }
+
+validation validateDuplicateEnrollment on save
+    { create; field StudentId, CourseId; }
+
+validation validateCourseCapacity on save
+    { create; field CourseId; }
+
+action approve result [1] $self;
+
+action cancel result [1] $self;
+action complete result [1] $self;
+
+  mapping for zprj_enroll
+  {
+    EnrollmentId   = enrollment_id;
+    StudentId      = student_id;
+    CourseId       = course_id;
+    Status         = status;
+    EnrollmentDate = enrollment_date;
+    LastChangedAt  = last_changed_at;
+  }
+}
